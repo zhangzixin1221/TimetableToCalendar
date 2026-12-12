@@ -418,7 +418,7 @@ def parse_pdf(pdf_path: str, log=None, layout: Optional[Layout] = None,
               clock_tolerance_min: int = 10) -> ParseResult:
     """解析课表 PDF（必须有文字层）。
 
-    `layout`      不传就用默认的通用版式。
+    `layout`      不传就用默认版式（standard）。
     `period_times` 用户设定的作息表（节次 -> 上下课时间）。只用于一件事：
                   把「格子里只印了时刻」的课**反查**成第几节。节次时间以用户设定为准，
                   PDF 上的时刻只是线索。不传就跳过反查（这类课会进 warnings）。

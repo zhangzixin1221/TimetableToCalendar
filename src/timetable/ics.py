@@ -186,7 +186,7 @@ def _check_periods(records: List[Record], period_times: Dict[int, Tuple[str, str
         raise IcsError(
             "这些节次的上下课时间还没设置：%s\n"
             "  处理办法（任选）：\n"
-            "    1) 界面点「节次时间…」补全（内置通用作息默认到第 %d 节，超出部分要自己填）；\n"
+            "    1) 界面点「节次时间…」补全（内置作息默认到第 %d 节，超出部分要自己填）；\n"
             "    2) 命令行 --period-times 13=21:45-22:30,14=22:40-23:25 这样指定；\n"
             "    3) 换一份自带该校作息的版式：--list-layouts 看有哪些。"
             % ("、".join(str(m) for m in missing),

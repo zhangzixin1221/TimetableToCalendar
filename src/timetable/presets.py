@@ -18,7 +18,7 @@ _DEFAULT_LAYOUT = BUILTIN[DEFAULT_LAYOUT_ID]
 
 
 def layout_of(layout) -> Layout:
-    """允许调用方传版式对象、版式 id，或者干脆不传（= 默认的通用版式）。"""
+    """允许调用方传版式对象、版式 id，或者干脆不传（= 默认版式）。"""
     if layout is None:
         return _DEFAULT_LAYOUT
     if isinstance(layout, Layout):
