@@ -109,7 +109,7 @@ else:
     rep = cc.crosscheck(fake, lay)
     check("复核真的跑了", rep.get("checked") is True)
     check("比对了若干处文字", (rep.get("matched") or 0) >= 3, rep.get("matched"))
-    # 归一之后文字层已经是「某大学」，OCR 从像素读出来的也应当是它 →
+    # 归一之后文字层已经是「标准」，OCR 从像素读出来的也应当是它 →
     # 两边一致恰恰说明我们的归一没把字改错。
     check("归一后的文字层与 OCR 读数一致（说明映射没改错字）",
           (rep.get("agree") or 0) >= 0.8, rep.get("agree"))
@@ -130,7 +130,7 @@ else:
     os.remove(fake)
 
 print("\n[4] 默认「每份都复核」的行为")
-healthy = os.path.join(ROOT, "fixtures", "standard-sample.pdf")
+healthy = os.path.join(ROOT, "fixtures", "sample-timetable-standard.pdf")
 if os.path.isfile(healthy) and ok:
     lay = REGISTRY.get("generic")
     res = parse_pdf(healthy, layout=lay, period_times=presets.get_preset(None, lay))

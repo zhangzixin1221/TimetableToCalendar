@@ -2,7 +2,7 @@
 """自检 / 冒烟测试共用：找一份可用的课表 PDF。
 
 查找顺序：命令行参数 → 环境变量 TIMETABLE_PDF → 项目根目录的 sample-timetable.pdf / 课表.pdf
-→ 仓库自带的合成样例 fixtures/standard-sample.pdf（开箱即跑，无需真实课表）。
+→ 仓库自带的合成样例 fixtures/sample-timetable-standard.pdf（开箱即跑，无需真实课表）。
 """
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ _SRC = os.path.dirname(_HERE)                                 # .../src
 _ROOT = os.path.dirname(_SRC)                                 # 项目根
 
 # 合成样例：由 tools/make_fixture.py 生成，断言参数与之匹配
-FALLBACK_FIXTURE = os.path.join(_ROOT, "fixtures", "standard-sample.pdf")
+FALLBACK_FIXTURE = os.path.join(_ROOT, "fixtures", "sample-timetable-standard.pdf")
 
 
 def find_pdf(argv=None):

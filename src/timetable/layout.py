@@ -2,21 +2,21 @@
 """课表「版式」定义：把 parser 从一个学校抽死，变成配置驱动。
 
 为什么要这一层
-    parser.py 原来的每一条正则都写着某大学教务系统的排版习惯：七列叫「星期一…星期日」、
+    parser.py 原来的每一条正则都写着某一所学校的排版习惯：七列叫「星期一…星期日」、
     条目是「标题行 + 若干 (N周)(N-M节) 教室 教师」正文行、周次一定带括号写「1~16」、
     教室和教师靠空格分隔且教师是结尾 2~4 个汉字。换一所学校（哪怕同一所学校换个打印入口），
     这些假设会成批不成立。以前要改就得改源码，现在写一份版式即可。
 
 三种条目模式（entry_mode）
     block   网格式，一个格子里先一行课程标题，下面几行是 (周次)(节次) 详情。
-            某大学《学生课表》就是这种。
+            常见的「学生课表」导出就是这种。
     inline  网格式，一个格子里每一行本身就是一条完整安排（课程名和周次节次在同一行）。
             很多教务系统的「学生课表打印」走这种。
     table   平面表，不是星期×节次的网格，而是一行一条课，列名是「课程 / 教师 / 时间 / 周次 / 地点」。
             正方、强智的「按课程列表」导出多数长这样 —— 这种模式**不依赖表头是七列星期**。
 
 版本兼容性约定
-    内置版式的 id 一旦发布就不要改名（用户脚本里写死了 --layout standard）。
+    内置版式的 id 一旦发布就不要改名（用户脚本里可能写死了 --layout）。
     新增字段一律给默认值，老版式文件不用跟着改。
 """
 from __future__ import annotations
@@ -58,7 +58,7 @@ def split_room_teacher(rest: str, how: str = "space_tail_name") -> Tuple[str, st
     """把「节次之后的那截文字」切成 (教室, 教师)。
 
     how:
-      space_tail_name  按空格切，结尾若是 2~4 个汉字就当教师（某大学：教室在前教师在后）。
+      space_tail_name  按空格切，结尾若是 2~4 个汉字就当教师（常见：教室在前教师在后）。
       space_tail_room  按空格切，结尾那段当教室，它前面那段当教师（多数教务是
                        「1-16周 张三 教三-101」这种教师在前、地点在末）。
       labels           显式标签优先：「教师：X 教室：Y」；没有标签再退回 space_tail_name。
@@ -240,7 +240,7 @@ def expand_weeks_token(text: str, parity: Optional[str] = None) -> List[int]:
     """把「1-16」「1~8」「第3周」「1,3,5」「2-10(双)」展开成周次列表。
 
     inline / table 版式的周次写法比西工号的 `(1~16周)` 自由得多，所以单独一个容错的
-    归一化函数；某大学仍走版式自带的 weeks_re，行为一字不变。
+    归一化函数；标准版式仍走版式自带的 weeks_re，行为一字不变。
     """
     s = (text or "").strip()
     s = re.sub(r"^第", "", s)
@@ -448,8 +448,8 @@ def _norm_periods(raw: dict) -> Dict[int, Tuple[str, str]]:
     return out
 
 
-# ---------------------------------------------------------------- 内置：某大学
-_STANDARD_CHANGAN = {str(i): list(v) for i, v in {
+# ---------------------------------------------------------------- 内置：标准版式（默认）
+_STD_PERIODS_A = {str(i): list(v) for i, v in {
     1: ("08:30", "09:15"), 2: ("09:25", "10:10"), 3: ("10:30", "11:15"),
     4: ("11:25", "12:10"), 5: ("12:20", "13:05"), 6: ("13:05", "13:50"),
     7: ("14:00", "14:45"), 8: ("14:55", "15:40"), 9: ("16:00", "16:45"),
@@ -457,14 +457,14 @@ _STANDARD_CHANGAN = {str(i): list(v) for i, v in {
     13: ("20:40", "21:25"),
 }.items()}
 
-_STANDARD_YOUYI_WINTER = {str(i): list(v) for i, v in {
+_STD_PERIODS_B = {str(i): list(v) for i, v in {
     1: ("08:00", "08:50"), 2: ("09:00", "09:50"), 3: ("10:10", "11:00"),
     4: ("11:10", "12:00"), 5: ("12:20", "13:05"), 6: ("13:05", "13:50"),
     7: ("14:00", "14:50"), 8: ("15:00", "15:50"), 9: ("16:10", "17:00"),
     10: ("17:10", "18:00"), 11: ("19:00", "19:50"), 12: ("20:00", "20:50"),
 }.items()}
 
-_STANDARD_YOUYI_SUMMER = {str(i): list(v) for i, v in {
+_STD_PERIODS_C = {str(i): list(v) for i, v in {
     1: ("08:00", "08:50"), 2: ("09:00", "09:50"), 3: ("10:10", "11:00"),
     4: ("11:10", "12:00"), 5: ("12:20", "13:05"), 6: ("13:05", "13:50"),
     7: ("14:30", "15:20"), 8: ("15:30", "16:20"), 9: ("16:40", "17:30"),
@@ -516,16 +516,16 @@ GENERIC = Layout(
 
 STANDARD = Layout(
     id="standard",
-    name="某大学 · 学生课表",
-    note="教务系统「学生课表」PDF：七列星期一~星期日，格子里是标题行 + (N周)(N-M节) 教室 教师。",
+    name="标准课表（七列网格 · 括号周次节次）",
+    note="常见教务系统「学生课表」PDF：七列星期一~星期日，格子里是标题行 + (N周)(N-M节) 教室 教师。",
     entry_mode="block",
     specificity=30,                 # 周次节次必须带括号，最不可能误吃别的版式
     period_presets={
-        "某大学 · 作息方案A": _STANDARD_CHANGAN,
-        "某大学 · 作息方案B（冬季 10.1-4.30）": _STANDARD_YOUYI_WINTER,
-        "某大学 · 作息方案B（夏季 5.1-9.30）": _STANDARD_YOUYI_SUMMER,
+        "作息方案 A（08:30 起，13 节）": _STD_PERIODS_A,
+        "作息方案 B（冬季，08:00 起，12 节）": _STD_PERIODS_B,
+        "作息方案 C（夏季，08:00 起，12 节）": _STD_PERIODS_C,
     },
-    default_preset="某大学 · 作息方案A",
+    default_preset="作息方案 A（08:30 起，13 节）",
     semester_hint={"week1_monday": "2026-08-31", "n_weeks": "19"},
 )
 
@@ -574,9 +574,10 @@ TABLE = Layout(
     term_re=r"(?P<a>\d{4})\s*[-–—~至]\s*(?P<b>\d{4})\s*(?P<season>[秋冬春夏])?",
 )
 
-BUILTIN: Dict[str, Layout] = {x.id: x for x in (GENERIC, INLINE, TABLE, STANDARD)}
-# 默认用「通用」：不假设学校。standard 那份只是结构家族里的一个具体样例，排在内置表末尾。
-DEFAULT_LAYOUT_ID = GENERIC.id
+BUILTIN: Dict[str, Layout] = {x.id: x for x in (STANDARD, GENERIC, INLINE, TABLE)}
+# 默认用「标准」：七列网格 + 括号周次节次，是最常见的教务导出结构。
+# 通用版式（GENERIC）仍可用 --layout generic 指定，用于结构不标准的课表。
+DEFAULT_LAYOUT_ID = STANDARD.id
 
 
 # ------------------------------------------------------------------------ 注册表
@@ -651,7 +652,7 @@ def load_layout_dir(directory: str, reg: Optional[Registry] = None) -> List[Layo
 
 LAYOUT_FILE_TEMPLATE = {
     "id": "my-school",
-    "name": "某某大学 · 我的课表",
+    "name": "我的课表",
     "note": "先跑 --dump-layout 看自己学校 PDF 的真实结构，再照着改这里",
     "entry_mode": "block",
     "title_re": r"^[^(\s].*?[\s（(]?(?P<code>\d{2})$",

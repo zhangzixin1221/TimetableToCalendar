@@ -100,7 +100,7 @@ def build_inline(path):
     page = doc.new_page(width=842, height=595)
     # 元信息：inline 版式用默认 meta_labels（"姓名：" 这类带冒号的标签）
     _put(page, 40, 40, "2026-2027 秋 学生课表", 10.0)
-    _put(page, 40, 54, "姓名：张三  学号：0000000000  学院：示例学院", 8.0)
+    _put(page, 40, 54, "姓名：示例姓名  学号：0000000000  学院：示例学院", 8.0)
     for i, name in enumerate(DAY_NAMES):
         _put(page, COL_X[i] - 18, 76, name, 9.0)
     for i in range(7):
@@ -119,7 +119,7 @@ def build_table(path):
     doc = pymupdf.open()
     page = doc.new_page(width=842, height=595)
     _put(page, 40, 44, "2026-2027 秋 学生课表总课表", 10.0)
-    _put(page, 40, 60, "姓名 张三   学号 0000000000", 8.0)
+    _put(page, 40, 60, "姓名 示例姓名   学号 0000000000", 8.0)
     for name, x in TABLE_COLS:
         _put(page, x, 100, name, 8.5)
     y = 120.0
@@ -158,7 +158,7 @@ def check_inline(path):
     # 单双周那两行同课名同格，应当合并成 1 条 2 段，所以 9 行 -> 8 条
     expect(len(res.records) == 8, "记录数应为 8（9 行里单双周合并成 1 条），实际 %d"
            % len(res.records))
-    expect(res.meta.name == "张三" and res.meta.sid == "0000000000",
+    expect(res.meta.name == "示例姓名" and res.meta.sid == "0000000000",
            "元信息没抓到：name=%r sid=%r" % (res.meta.name, res.meta.sid))
     expect(res.meta.term == "2026-2027 秋", "学期没抓到：%r" % (res.meta.term,))
 

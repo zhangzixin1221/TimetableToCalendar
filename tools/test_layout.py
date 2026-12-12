@@ -9,7 +9,7 @@
 
 顺带把几条「设计底线」写成断言钉住，防止以后被顺手改回去：
   * 字段名写错必须报错，不能静默用默认值（否则换学校时会拿到一份"看起来能用其实全错"的版式）
-  * 版式没有自带作息时，绝不能回落到某大学的表
+  * 版式没有自带作息时，绝不能回落到某一所学校的表
   * 合并连排不能就地改写调用方的记录
 """
 from __future__ import annotations
@@ -60,7 +60,7 @@ def expect_error(fn, must_contain, label):
 # ============================================================ 1) 教室/教师切分
 print("[1] split_room_teacher 各策略")
 S = lay_mod.split_room_teacher
-check("某大学式：教室在前、教师是结尾 2~4 汉字",
+check("常见式：教室在前、教师是结尾 2~4 汉字",
       S("教西D-101 张三") == ("教西D-101", "张三"), str(S("教西D-101 张三")))
 check("教师名前有空格也不会被吃进教室",
       S("实验大楼C座5楼 向礼琴") == ("实验大楼C座5楼", "向礼琴"))
@@ -118,20 +118,20 @@ print("[3] Layout 载入 / 校验")
 standard = lay_mod.REGISTRY.get("standard")
 check("内置 standard 能编译全部正则", bool(standard.compiled()))
 check("内置版式都合法", all(l.compiled() is not None for l in lay_mod.REGISTRY.all()))
-check("standard 作息三套且默认长安",
+check("standard 作息三套且默认方案 A",
       len(presets.preset_names("standard")) == 3
-      and presets.default_preset_name("standard") == "某大学 · 作息方案A")
-check("长安 1 节 08:30-09:15、13 节 20:40-21:25",
+      and presets.default_preset_name("standard") == "作息方案 A（08:30 起，13 节）")
+check("方案 A 1 节 08:30-09:15、13 节 20:40-21:25",
       presets.get_preset(None, "standard")[1] == ("08:30", "09:15")
       and presets.get_preset(None, "standard")[13] == ("20:40", "21:25"))
-# 这条是底线：换学校绝不能表面换个名字、骨子里还是某大学的作息
-check("没有自带作息的版式返回空表，而不是回落到某大学",
+# 这条是底线：换学校绝不能表面换个名字、骨子里还是别的学校的作息
+check("没有自带作息的版式返回空表，而不是回落到内置作息",
       presets.get_preset(None, "inline-grid") == {}
       and presets.preset_names("inline-grid") == []
       and presets.default_preset_name("inline-grid") == "")
 check("find_preset_containing 认得出当前用的是哪套预设",
       presets.find_preset_containing(presets.get_preset(None, "standard"), "standard")
-      == "某大学 · 作息方案A")
+      == "作息方案 A（08:30 起，13 节）")
 check("改过一节就不再匹配任何预设",
       (lambda d: (d.__setitem__(1, ("07:00", "07:45")),
                   presets.find_preset_containing(d, "standard") == "")[1])(
@@ -151,7 +151,7 @@ p = write_json(standard.to_dict() | {"id": "mine", "name": "我的学校"})
 back = lay_mod.load_layout_file(p)
 check("to_dict → from_dict 往返一致",
       back.title_re == standard.title_re and back.weeks_re == standard.weeks_re
-      and back.preset_times("某大学 · 作息方案A") == presets.get_preset(None, "standard"))
+      and back.preset_times("作息方案 A（08:30 起，13 节）") == presets.get_preset(None, "standard"))
 check("往返保留 specificity（自动识别要靠它）", back.specificity == standard.specificity)
 
 # 字段名写错必须报错：静默用默认值是「换学校时最难查」的一类坑
@@ -317,12 +317,12 @@ check("真要「周六补周一」时，那节课会被排进 10-10",
 
 # ============================================================ 7) 自动识别
 print("[7] detect_layout 打分口径")
-FIX = os.path.join(ROOT, "fixtures", "standard-sample.pdf")
+FIX = os.path.join(ROOT, "fixtures", "sample-timetable-standard.pdf")
 if os.path.isfile(FIX):
     from timetable.parser import detect_layout, parse_pdf        # noqa: E402
 
     picked, notes = detect_layout(FIX)
-    check("真实某大学版式的 fixture 自动识别回 standard（而不是更宽松的版式）",
+    check("标准版式的 fixture 自动识别回 standard（而不是更宽松的版式）",
           picked.id == "standard", picked.id + " / " + " | ".join(notes))
     r_standard = parse_pdf(FIX, layout=lay_mod.REGISTRY.get("standard"))
     # 不钉死记录数：fixture 会随覆盖场景增删，写死数字只会天天修测试。
@@ -344,7 +344,7 @@ if os.path.isfile(FIX):
           teach_i < teach_n,
           "standard 读出教师 %d 条 / inline 只有 %d 条" % (teach_n, teach_i))
 else:
-    print("  （fixtures/standard-sample.pdf 不在，跳过 detect_layout 实测）")
+    print("  （fixtures/sample-timetable-standard.pdf 不在，跳过 detect_layout 实测）")
 
 # 自造一个只匹配得上一份畸形版式的场景，验证"读不出课程"会报错而不是硬选
 empty_reg = lay_mod.Registry([lay_mod.Layout(
@@ -371,7 +371,7 @@ check("部首字符被还原成正常汉字（⼀->一、⼯->工、⽣->生）"
       and normalize_text("船舶与海洋⼯程") == "船舶与海洋工程"
       and normalize_text("学⽣") == "学生")
 check("NFKC 管不到的 CJK 部首补充区也有手工映射（⻄->西、⺠->民、⻩->黄）",
-      normalize_text("⻄北⼯业⼤学") == "某大学"
+      normalize_text("⻄安⼯程") == "西安工程"
       and normalize_text("⺠族") == "民族" and normalize_text("⻩河") == "黄河")
 check("普通文本一字不改（不能把全角括号/冒号也改掉）",
       normalize_text("体育（篮球）") == "体育（篮球）"

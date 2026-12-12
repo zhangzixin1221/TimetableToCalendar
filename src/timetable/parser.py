@@ -17,7 +17,7 @@
      归组，这样被换行截断的教师名能正确补全。
 
 三种 entry_mode（由版式决定，见 layout.py）：
-  block   格子里先一行标题、下面几行详情（某大学）
+  block   格子里先一行标题、下面几行详情（标准）
   inline  格子里每行自带课程名和周次节次
   table   不是网格，是一行一条课的平面表（正方/强智的课表列表）
 """
@@ -36,7 +36,7 @@ WEEKDAY_NAMES = ["星期一", "星期二", "星期三", "星期四", "星期五"
 WEEKDAY_SHORT = ["周一", "周二", "周三", "周四", "周五", "周六", "周日"]
 
 # 兼容保留：以前这几个常量直接写在本模块里，外部脚本（tools/、自己写的调试片段）
-# 会 import 它们。值就是某大学版式的那几条正则，行为没有变化。
+# 会 import 它们。值就是标准版式的那几条正则，行为没有变化。
 TITLE_RE = re.compile(BUILTIN[DEFAULT_LAYOUT_ID].title_re)
 WEEKS_RE = re.compile(BUILTIN[DEFAULT_LAYOUT_ID].weeks_re)
 PERIOD_RE = re.compile(BUILTIN[DEFAULT_LAYOUT_ID].period_re)
@@ -654,7 +654,7 @@ def _course_from_head(head: str, lay: Layout, rx: dict) -> Tuple[str, str]:
     return re.sub(r"[（(【\[]\s*$", "", course).strip(), code
 
 
-# ---- block 模式：标题行 + 详情行（某大学） ------------------------------------
+# ---- block 模式：标题行 + 详情行（标准） ------------------------------------
 def _merge_unbalanced(lines: List[dict], rx: Optional[dict] = None) -> List[dict]:
     """把「括号没闭合」的行与**紧邻的一行**合并（有严格上限，别贪）。
 
@@ -1173,14 +1173,14 @@ def detect_layout(pdf_path: str, reg: Optional[REGISTRY.__class__] = None,
     为什么要自动识别：用户不在乎版式叫什么，只在乎课表能不能导进日历。
 
     打分怎么排的（这是踩了两版坑才定下来的）：
-        第一版只看条数 —— 宽松的正则天然能切出更多「记录」，拿某大学课表去试 inline
+        第一版只看条数 —— 宽松的正则天然能切出更多「记录」，拿标准课表去试 inline
         版式，条数反而更多，于是错误版式赢了。
         第二版主分改成「读出教室的条数」—— 还是输，因为越宽松的版式不仅条数多、连
         「带教室的条数」也多（它把「教室 教师」行也当成独立记录）。条数这类**越多越好的
         量**根本不能当主分。
         定版：冲突最少 → 警告最少 → **特异性最高**（正则越严格越可能是对这份 PDF 的
         正确解释，两家都干净时选严格的那个）→ 读出教室的多 → 总条数多。
-        特异性用内置版式各带的 specificity（standard 的周次节次必须带括号=30，最严格）。
+        特异性用内置版式各带的 specificity（标准版式的周次节次必须带括号=30，最严格）。
     为什么要返回 notes：识别终究是猜的，必须把「每个版式各读出什么」讲明白，
     用户才能在预览表里核对（本项目的设计底线是不静默算错）。
     """

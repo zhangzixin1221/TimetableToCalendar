@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""合成「某大学教务系统《学生课表》PDF」的 fixture 生成器。
+"""合成「常见教务系统《学生课表》PDF」的 fixture 生成器。
 
 仓库里不能放真实课表（个人信息），而 `src/timetable/parser.py` 是**纯几何**的
 （按 span 的 x0/y0/size 分列分行），没有真实排版的样例 PDF 就完全无法端到端回归。
@@ -9,7 +9,7 @@
 
 用法
 ----
-    python tools/make_fixture.py                     # → fixtures/standard-sample.pdf
+    python tools/make_fixture.py                     # → fixtures/sample-timetable-standard.pdf
     python tools/make_fixture.py -o 某路径.pdf        # 指定输出
     python tools/make_fixture.py --dump              # 打印自己造出来的 span 清单
     python tools/make_fixture.py --check             # 生成 + 解析 + 断言（回归入口）
@@ -87,7 +87,7 @@
     → 把当前行拼回它的 title（并要求两行字号差 ≤0.15）。fixture 侧对应三件事：
       * 主 fixture 用**真实写法**（场景 H），断言完整课程名 + 零告警 + 代码/教室/教师
         都对；
-      * `fixtures/standard-longname-trap.pdf` 文件名保留（别的脚本可能引用），但断言
+      * `fixtures/sample-longname-trap.pdf` 文件名保留（别的脚本可能引用），但断言
         **反转**成修复后的正确行为，当回归哨兵：它只有一门课，拼接再坏时一眼可见；
       * 场景 L 是这条拼接的**反向守卫**：第二行不以数字结尾时必须仍走 notes，不许被
         当成课程名的一部分。
@@ -155,8 +155,8 @@ import pymupdf
 # ---------------------------------------------------------------- 输出与字体
 FONT = "china-s"          # PyMuPDF 内置 Droid Sans Fallback，简体中文实测可用
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT_DEFAULT = os.path.join(ROOT, "fixtures", "standard-sample.pdf")
-TRAP_OUT_DEFAULT = os.path.join(ROOT, "fixtures", "standard-longname-trap.pdf")
+OUT_DEFAULT = os.path.join(ROOT, "fixtures", "sample-timetable-standard.pdf")
+TRAP_OUT_DEFAULT = os.path.join(ROOT, "fixtures", "sample-longname-trap.pdf")
 SP = " "                  # 单独成段的空白 span（教室/教师的分隔符）
 
 # ------------------------------------------------------------------ 版面常量
@@ -363,9 +363,9 @@ CELLS_P1 = MON + TUE + WED + THU + FRI
 CELLS_P2 = SAT + SUN
 
 META_LINES = [
-    "某大学学生课表（合成样例，数据全部虚构）",
+    "标准课表（合成样例，数据全部虚构）",
     "学期： 2026-2027 秋    年级： 2024    学院： 示例学院",
-    "专业： 示例专业    班级： 示例班级    学号： 0000000000    姓名： 张三",
+    "专业： 示例专业    班级： 示例班级    学号： 0000000000    姓名： 示例姓名",
 ]
 REMARK_LINE = ("备注： 1. 军事理论 HKJS101.01 (1~8) "
                "2. 社会实践 SJXS220.02 (1~16) 无固定时间地点")
@@ -655,7 +655,7 @@ def check(pdf_path):
         ("term", md.term, "2026-2027 秋"), ("grade", md.grade, "2024"),
         ("college", md.college, "示例学院"), ("major", md.major, "示例专业"),
         ("klass", md.klass, "示例班级"), ("sid", md.sid, "0000000000"),
-        ("name", md.name, "张三"), ("total_credits", md.total_credits, "42.5"),
+        ("name", md.name, "示例姓名"), ("total_credits", md.total_credits, "42.5"),
         ("print_date", md.print_date, "2026/08/25"),
     ]:
         expect(got == want, "meta.%s == %r" % (label, want))
@@ -826,7 +826,7 @@ def check_trap(trap_path):
 
     那时本函数的断言就是那个**错误现状**，用途是「已知缺陷的证据」。parser 补上
     `_parse_block_column` 的残段拼接之后，缺陷修掉了，于是：
-      * 文件名 `standard-longname-trap.pdf` 保留（其他脚本可能引用）；
+      * 文件名 `sample-longname-trap.pdf` 保留（其他脚本可能引用）；
       * 断言**反转**成修复后的正确行为：一条完整课程 + 零告警 + 代码/教室/教师全对。
     留一份「只有一门课」的独立文件，是因为拼接一旦再坏，这里一眼就能看出来
     （主 fixture 有 29 条记录，翻车时不好定位）。
@@ -866,7 +866,7 @@ def main(argv=None):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     except Exception:                                # noqa: BLE001
         pass
-    ap = argparse.ArgumentParser(description="合成某大学课表 PDF fixture")
+    ap = argparse.ArgumentParser(description="合成标准课表 PDF fixture")
     ap.add_argument("-o", "--out", default=OUT_DEFAULT, help="输出 PDF 路径")
     ap.add_argument("--dump", action="store_true", help="打印生成后的 span 清单")
     ap.add_argument("--check", action="store_true", help="生成 + 解析 + 断言（回归入口）")

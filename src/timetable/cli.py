@@ -3,7 +3,7 @@
 
 用法示例：
     python -m timetable.cli 课表.pdf
-    python -m timetable.cli 课表.pdf -o 我的课表.ics --week1 2026-08-31 --preset 作息方案A
+    python -m timetable.cli 课表.pdf -o 我的课表.ics --week1 2026-08-31 --preset 作息方案 A
     python -m timetable.cli 课表.pdf --alarm 15 --night 21:30 --remark-courses
     python -m timetable.cli 课表.pdf --alarm 0 --night off        # 不要提醒
 

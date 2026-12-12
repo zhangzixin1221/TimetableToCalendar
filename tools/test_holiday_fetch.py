@@ -279,7 +279,7 @@ def test_range_and_semester_years():
 
     # 覆盖年份推导 = 区间的自然年（两个入口口径必须一致，不然用户会见到两套答案）
     w1, n = _D("2026-08-31"), 20
-    assert hf.derive_semester_years(w1, n) == [2026, 2027]      # 某大学 2026 秋
+    assert hf.derive_semester_years(w1, n) == [2026, 2027]      # 2026 秋学期
     assert hf.derive_semester_years(w1, 14) == [2026]           # 提前结束不出跨年
     assert hf.derive_semester_years(w1, 21) == [2026, 2027]
     assert hf.derive_semester_years(_D("2027-02-22"), 18) == [2027]

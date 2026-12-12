@@ -1257,7 +1257,7 @@ class App(tk.Tk):
         if dlg.saved:
             self.period_times = dlg.result_times()
             # 手改完之后，如果恰好和某套预设完全一致，就显示那个预设名；否则才是「自定义」。
-            # 不这么做的话，用户把时间调回作息方案A、下拉框却还写着「（自定义）」，误导。
+            # 不这么做的话，用户把时间调回作息方案 A、下拉框却还写着「（自定义）」，误导。
             matched = presets.find_preset_containing(self.period_times, self.layout)
             self.var_preset.set(matched or "（自定义）")
             self._refresh_period_hint()

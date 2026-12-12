@@ -295,7 +295,7 @@ def build_ics(result: ParseResult, cfg: Config):
     add = lines.append
     add("BEGIN:VCALENDAR")
     add("VERSION:2.0")
-    add("PRODID:-//STANDARD Timetable Tool//CN")
+    add("PRODID:-//Timetable Tool//CN")
     add("CALSCALE:GREGORIAN")
     add("X-WR-CALNAME:" + escape_text(cfg.calendar_name))
     add("X-WR-TIMEZONE:Asia/Shanghai")

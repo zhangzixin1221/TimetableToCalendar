@@ -7,7 +7,7 @@
 与分类结果原样摊开，改版式时照着对，一次就能定位问题。
 
 用法：
-    python main.py --cli 课表.pdf --dump-layout                 # 默认（某大学）版式
+    python main.py --cli 课表.pdf --dump-layout                 # 默认（标准）版式
     python main.py --cli 课表.pdf --dump-layout --layout inline-grid
     python main.py --cli 课表.pdf --dump-layout --auto-layout   # 每个版式都摊开看
 """

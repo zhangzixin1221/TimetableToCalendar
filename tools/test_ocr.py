@@ -34,7 +34,7 @@ from timetable.ocr_source import (_normalize, available,      # noqa: E402
                                  read_any_ocr)
 from timetable.parser import compress_weeks, parse_pdf        # noqa: E402
 
-PDF = os.path.join(ROOT, "fixtures", "standard-sample.pdf")
+PDF = os.path.join(ROOT, "fixtures", "sample-timetable-standard.pdf")
 IMG = os.path.join(ROOT, "fixtures", "_ocr-test-page1.png")
 
 ok_all = True

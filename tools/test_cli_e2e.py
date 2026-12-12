@@ -22,7 +22,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 MAIN = os.path.join(ROOT, "src", "main.py")
 FIX = os.path.join(ROOT, "fixtures")
-PDF = os.path.join(FIX, "standard-sample.pdf")
+PDF = os.path.join(FIX, "sample-timetable-standard.pdf")
 HOL = os.path.join(FIX, "holidays-test.txt")
 
 TMP = tempfile.mkdtemp(prefix="tt-e2e-")

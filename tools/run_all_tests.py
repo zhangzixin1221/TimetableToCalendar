@@ -16,7 +16,7 @@ import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-FIX = os.path.join(ROOT, "fixtures", "standard-sample.pdf")
+FIX = os.path.join(ROOT, "fixtures", "sample-timetable-standard.pdf")
 
 SUITE = [
     ("版式层（切分/周次/校验/合并/自动识别/真实写法）", ["tools/test_layout.py"]),
@@ -25,7 +25,7 @@ SUITE = [
     ("OCR 输入（文字层判定/与基准比对/低置信外露）", ["tools/test_ocr.py"]),
     ("OCR 交叉验证（假汉字/逐处比对/always-on）", ["tools/test_crosscheck.py"]),
     ("联网节假日（合并/跨年/缓存/往返/错误分支）", ["tools/test_holiday_fetch.py"]),
-    ("合成 fixture：standard 版式 44 项断言", ["tools/make_fixture.py", "--check", "--longname-trap"]),
+    ("合成 fixture：标准版式 44 项断言", ["tools/make_fixture.py", "--check", "--longname-trap"]),
     ("合成 fixture：inline/flat-table 两版式", ["tools/make_fixture_alt.py", "--check"]),
     ("CLI 端到端矩阵（三输入×开关×退出码）", ["tools/test_cli_e2e.py"]),
     ("端到端自检（解析→生成→第三方库展开核对）", ["src/selftest.py", FIX]),
