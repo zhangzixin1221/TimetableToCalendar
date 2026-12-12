@@ -38,7 +38,7 @@ PyMuPDF + OCR 引擎，不引入 Pillow 之外的东西（Pillow 本来就有）
 from __future__ import annotations
 
 import os
-from typing import Dict, List, Optional, Tuple
+from typing import List, Tuple
 
 from .parser import ParseResult, parse_spans_pages
 

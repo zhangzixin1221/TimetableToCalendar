@@ -42,7 +42,7 @@ OCR 是从**像素**重新认一遍，与文字层完全独立的第二个信息
 from __future__ import annotations
 
 import os
-from typing import Dict, List, Optional, Tuple
+from typing import List, Optional, Tuple
 
 from .parser import normalize_text
 

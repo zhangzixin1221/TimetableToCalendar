@@ -18,23 +18,14 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from timetable.gui import App, parse_weeks_expr, weeks_to_expr  # noqa: E402
 from timetable.ics import sanity_check_ics                     # noqa: E402
 
-def _find_pdf():
-    """课表 PDF 从哪来：命令行参数 → TIMETABLE_PDF 环境变量 → 就近找 sample-timetable.pdf。"""
-    cands = [sys.argv[1] if len(sys.argv) > 1 else "", os.environ.get("TIMETABLE_PDF", "")]
-    here = os.path.dirname(os.path.abspath(__file__))
-    for up in (here, os.path.dirname(here), os.path.dirname(os.path.dirname(here))):
-        cands += [os.path.join(up, "sample-timetable.pdf"), os.path.join(up, "课表.pdf")]
-    for c in cands:
-        if c and os.path.isfile(c):
-            return c
-    return None
+from timetable.samples import find_pdf  # noqa: E402
 
-
-PDF = _find_pdf()
+PDF = find_pdf()
 if not PDF:
     print("找不到课表 PDF。用法： python smoke_test.py <你的课表.pdf>")
     print("（也可以设环境变量 TIMETABLE_PDF，或把 PDF 命名为 sample-timetable.pdf 放在项目根目录）")
     raise SystemExit(2)
+print("使用课表：%s" % PDF)
 
 ok = True
 

@@ -31,8 +31,7 @@ from . import holidays as hol_mod
 from . import layout as lay_mod
 from . import presets
 from .ics import Config, IcsError, build_ics, merge_contiguous, sanity_check_ics
-from .parser import (WEEKDAY_SHORT, compress_weeks, detect_layout, parse_pdf,
-                     verify_parse)
+from .parser import detect_layout, parse_pdf, verify_parse
 
 
 def _periods_from_arg(spec: str):

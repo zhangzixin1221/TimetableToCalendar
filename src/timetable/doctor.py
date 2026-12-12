@@ -21,7 +21,6 @@ import datetime as dt
 from dataclasses import dataclass
 from typing import List
 
-from .holidays import Holiday, MakeupDay
 from .ics import Config
 from .parser import ParseResult, WEEKDAY_SHORT
 

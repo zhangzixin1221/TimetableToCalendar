@@ -20,27 +20,18 @@ import sys
 
 from timetable import holidays as hol_mod
 from timetable import presets
-from timetable.ics import Config, build_ics, merge_contiguous, sanity_check_ics
+from timetable.ics import Config, build_ics, sanity_check_ics
 from timetable.layout import DEFAULT_LAYOUT_ID, REGISTRY
-from timetable.parser import WEEKDAY_SHORT, compress_weeks, parse_pdf, verify_parse
+from timetable.parser import compress_weeks, parse_pdf, verify_parse
 
-def _find_pdf():
-    """课表 PDF 从哪来：命令行参数 → TIMETABLE_PDF 环境变量 → 就近找 sample-timetable.pdf。"""
-    cands = [sys.argv[1] if len(sys.argv) > 1 else "", os.environ.get("TIMETABLE_PDF", "")]
-    here = os.path.dirname(os.path.abspath(__file__))
-    for up in (here, os.path.dirname(here), os.path.dirname(os.path.dirname(here))):
-        cands += [os.path.join(up, "sample-timetable.pdf"), os.path.join(up, "课表.pdf")]
-    for c in cands:
-        if c and os.path.isfile(c):
-            return c
-    return None
+from timetable.samples import find_pdf
 
-
-PDF = _find_pdf()
+PDF = find_pdf()
 if not PDF:
     print("找不到课表 PDF。用法： python selftest.py <你的课表.pdf>")
     print("（也可以设环境变量 TIMETABLE_PDF，或把 PDF 命名为 sample-timetable.pdf 放在项目根目录）")
     raise SystemExit(2)
+print("使用课表：%s" % PDF)
 
 WEEK1 = dt.date(2026, 8, 31)
 TZ = dt.timezone(dt.timedelta(hours=8))

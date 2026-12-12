@@ -850,7 +850,6 @@ def resolve_periods(records: List[Record], period_times,
     """
     if not period_times:
         return records, []
-    tol = dt.timedelta(minutes=tolerance_min)
     unresolved: List[str] = []
 
     def to_t(hhmm: str):
