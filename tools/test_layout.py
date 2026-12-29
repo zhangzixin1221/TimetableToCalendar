@@ -232,6 +232,31 @@ check("artifact：只合排版碎片（11-12+13-13），不合并 1-2+3-4",
       str([(r.pfrom, r.pto) for r in art]))
 check("none：完全按行", len(merge_contiguous(orig, "none")) == 4)
 
+
+def schedule(rows):
+    return sorted((r.pfrom, r.pto, r.all_weeks()) for r in rows)
+
+
+alternate = [rec(0, 1, 2, weeks=[1, 3]), rec(0, 3, 4, weeks=[2, 4])]
+check("单双周错开的相邻两段不能拼成每周四节课",
+      schedule(merge_contiguous(alternate)) == schedule(alternate))
+
+partial = [rec(0, 1, 2, weeks=[1, 2]), rec(0, 3, 3, weeks=[2, 3])]
+partial[0].segments.append(Segment(weeks=[2], teacher="李老师"))
+for mode in ("all", "artifact"):
+    combined = merge_contiguous(partial, mode)
+    check("%s：只在共同上课的第 2 周合并" % mode,
+          schedule(combined) == [(1, 2, [1]), (1, 3, [2]), (3, 3, [3])],
+          str(schedule(combined)))
+    check("%s：合并后仍保留第 2 周代课教师" % mode,
+          any(r.pto == 3 and r.teacher_for(2) == "李老师" for r in combined))
+check("裁剪周次不改写原始记录", schedule(partial) == [(1, 2, [1, 2]), (3, 3, [2, 3])])
+check("none：不拆分周次", schedule(merge_contiguous(partial, "none")) == schedule(partial))
+
+# 不同拆法产生的相同节次要归回一条循环，否则两条日程会使用同一个 UID。
+pieces = [rec(0, 1, 2, weeks=[1]), rec(0, 1, 1, weeks=[2]), rec(0, 2, 2, weeks=[2])]
+check("相同起止节次归成一条循环", schedule(merge_contiguous(pieces)) == [(1, 2, [1, 2])])
+
 cl = merge_contiguous([rec(0, 1, 2, clock=("08:00", "08:50")),
                        rec(0, 3, 4, clock=("09:00", "09:40"))], "all")
 check("两段都有 PDF 自带时刻 → 合并取外包区间",
@@ -280,6 +305,23 @@ except Exception as exc:                              # noqa: BLE001
     check("缺节次的报错要给出可操作的出路（界面/命令行/换版式 至少两条）",
           sum(k in msg for k in ("节次时间", "--period-times", "--list-layouts")) >= 2,
           msg[:100])
+
+cfg.period_times[3] = ("10:30", "11:15")
+text, stats = build_ics(ParseResult(records=partial), cfg)
+events = text.replace("\r\n ", "").split("BEGIN:VEVENT\r\n")[1:]
+for date, start, end, label in [
+        ("20260831", "0830", "1010", "08:30-10:10"),
+        ("20260907", "0830", "1115", "08:30-11:15"),
+        ("20260914", "1030", "1115", "10:30-11:15")]:
+    day = dt.datetime.strptime(date, "%Y%m%d").date()
+    night = (day - dt.timedelta(days=1)).strftime("%Y%m%d")
+    check("%s 的实际起止时间" % date,
+          any("DTSTART;TZID=Asia/Shanghai:%sT%s00" % (date, start) in e
+              and "DTEND;TZID=Asia/Shanghai:%sT%s00" % (date, end) in e for e in events))
+    check("%s 的前一晚汇总" % date,
+          any("DTSTART;TZID=Asia/Shanghai:%sT220000" % night in e
+              and "1. %s 高等数学" % label in e for e in events))
+check("共三次课、三次晚间提醒", stats["instances"] == stats["night_events"] == 3)
 
 # ============================================================ 6) 配置自检口径
 print("[6] doctor 与新字段一致")
