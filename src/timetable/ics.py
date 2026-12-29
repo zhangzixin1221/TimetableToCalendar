@@ -7,7 +7,7 @@
      （而不是写死一段循环文字，那样到学期后半段会提示已经结课的课程）。
 
 连排合并：教务系统常把一门占用「11-13 节」的课拆成「11-12 节」和「13-13 节」两行，
-这里按 同一天 + 同一门课 + 同一教室 + 节次相连/重叠 合并成一个日程，避免日历里出现
+这里逐周按 同一天 + 同一门课 + 同一教室 + 节次相连/重叠 合并成一个日程，避免日历里出现
 两条紧挨着的重复条目。
 """
 from __future__ import annotations
@@ -115,21 +115,6 @@ def merge_contiguous(records: List[Record], mode: str = "all") -> List[Record]:
         return sorted(copy.deepcopy(records),
                       key=lambda r: (r.day, r.pfrom if r.pfrom is not None else 999))
 
-    # 深拷贝：合并会改写 pfrom/pto/segments，绝不能污染调用方传进来的记录
-    # （否则在界面上换一种合并模式重新生成，会用上一次改过的数据算出错误结果）
-    records = copy.deepcopy(records)
-
-    def can_merge(a: Record, b: Record) -> bool:
-        if a.pfrom is None or b.pfrom is None:   # 没有节次，谈不上「相连」
-            return False
-        if b.pfrom > a.pto + 1:               # 不相连
-            return False
-        if mode == "all":
-            return True
-        if mode == "artifact":
-            return (a.pfrom == a.pto) or (b.pfrom == b.pto)
-        return False
-
     buckets: Dict[Tuple[int, str, str], List[Record]] = {}
     order: List[Tuple[int, str, str]] = []
     for r in records:
@@ -143,13 +128,10 @@ def merge_contiguous(records: List[Record], mode: str = "all") -> List[Record]:
     for k in order:
         items = sorted(buckets[k], key=lambda z: ((z.pfrom if z.pfrom is not None else 999),
                                                   (z.pto if z.pto is not None else 999)))
-        acc: List[Record] = []
-        for r in items:
-            if acc and can_merge(acc[-1], r):
-                last = acc[-1]
-                if last.pfrom is not None and r.pfrom is not None:
-                    last.pfrom = min(last.pfrom, r.pfrom)
-                    last.pto = max(last.pto, r.pto)
+        for group in _period_groups(items, mode):
+            last = group[0]
+            for r in group[1:]:
+                last.pto = max(last.pto, r.pto)
                 have = {(tuple(s.weeks), s.teacher) for s in last.segments}
                 for s in r.segments:
                     if (tuple(s.weeks), s.teacher) not in have:
@@ -165,11 +147,58 @@ def merge_contiguous(records: List[Record], mode: str = "all") -> List[Record]:
                                   max(last.clock[1], r.clock[1]))
                 elif last.clock or r.clock:
                     last.clock = None
-                continue
-            acc.append(r)
-        merged_all.extend(acc)
+            merged_all.append(last)
     merged_all.sort(key=lambda r: (r.day, r.pfrom if r.pfrom is not None else 999))
     return merged_all
+
+
+def _period_groups(items: List[Record], mode: str):
+    """同一星期、课程、教室内，逐周合并，再把节次相同的周归回一条循环日程。
+
+    例如 1-2 节在第 1、2 周上，3 节在第 2、3 周上，只有第 2 周是 1-3 节。
+    items 已按节次排序。保留原记录下标，最后再裁剪周次，避免改写预览里的课表。
+    """
+    by_week: Dict[int, List[int]] = {}
+    for i, r in enumerate(items):
+        weeks = r.all_weeks()
+        if not weeks or not r.has_periods():
+            # 不丢掉待校验的记录，缺节次仍由 _check_periods 报错。
+            yield [copy.deepcopy(r)]
+            continue
+        for w in weeks:
+            by_week.setdefault(w, []).append(i)
+
+    # (起始节, 结束节) -> 原记录下标 -> 这条记录参与该时段的周次
+    slots: Dict[Tuple[int, int], Dict[int, set[int]]] = {}
+    for w, indices in sorted(by_week.items()):
+        runs = []
+        for i in indices:
+            r = items[i]
+            if runs:
+                start, end, members = runs[-1]
+                fragment = start == end or r.pfrom == r.pto
+                if r.pfrom <= end + 1 and (mode == "all" or (mode == "artifact" and fragment)):
+                    members.append(i)
+                    runs[-1] = (start, max(end, r.pto), members)
+                    continue
+            runs.append((r.pfrom, r.pto, [i]))
+        for start, end, members in runs:
+            sources = slots.setdefault((start, end), {})
+            for i in members:
+                sources.setdefault(i, set()).add(w)
+
+    for sources in slots.values():
+        group = []
+        for i, weeks in sorted(sources.items()):
+            r = copy.deepcopy(items[i])
+            if weeks != set(r.all_weeks()):
+                # 裁剪后长短可能相同，仍让更具体的代课安排优先。
+                r.segments.sort(key=lambda s: len(s.weeks))
+                for seg in r.segments:
+                    seg.weeks = [w for w in seg.weeks if w in weeks]
+                r.segments = [seg for seg in r.segments if seg.weeks]
+            group.append(r)
+        yield group
 
 
 def _check_periods(records: List[Record], period_times: Dict[int, Tuple[str, str]]):
